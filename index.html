@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SRP Scope & Quotation Platform</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--orange:#E8521A;--dark:#171725;--white:#fff;--bg:#F2F4F7;--card:#fff;--line:#E5E7EB;--text:#252837;--muted:#687083;--green:#26A65B;--red:#D64545;--amber:#D89100;--blue:#2F80ED}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:#fff;border-radius:18px;box-shadow:0 10px 35px rgba(0,0,0,.12);padding:36px;max-width:430px;width:100%}
+.logo{font-size:36px;font-weight:900;color:var(--dark);letter-spacing:2px}.logo span{color:var(--orange)}
+.login-title{margin-top:14px;font-size:20px;font-weight:800}.login-sub{margin-top:8px;color:var(--muted);font-size:13px;line-height:1.5}
+.orange-line{width:44px;height:4px;border-radius:4px;background:var(--orange);margin:18px 0 22px}
+label{font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px;display:block}
+input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;font-size:13px;outline:none;background:#fff;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--orange)}
+textarea{min-height:90px;resize:vertical}
+.form-group{margin-bottom:14px}.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.full{grid-column:1/-1}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn-primary{background:var(--orange);color:#fff}.btn-secondary{background:#fff;color:var(--orange);border:2px solid var(--orange)}.btn-dark{background:var(--dark);color:#fff}.btn-green{background:var(--green);color:#fff}.btn-red{background:var(--red);color:#fff}.btn-blue{background:var(--blue);color:#fff}.btn-sm{padding:7px 10px;font-size:12px;border-radius:8px}.btn:disabled{opacity:.5;cursor:not-allowed}
+.error{display:none;background:#FDECEC;border:1px solid var(--red);color:var(--red);padding:10px;border-radius:10px;font-size:13px;margin-bottom:12px}
+.app{display:none}
+.header{background:var(--dark);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:50;box-shadow:0 2px 15px rgba(0,0,0,.25)}
+.header-logo{font-weight:900;font-size:24px}.header-logo span{color:var(--orange)}
+.header-text{flex:1}.header-title{font-size:12px;font-weight:800;letter-spacing:.5px}.header-sub{font-size:10px;color:var(--orange);margin-top:2px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}.nav button{background:transparent;color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700}.nav button.active,.nav button:hover{color:var(--orange);border-color:var(--orange)}
+.view{display:none;max-width:1220px;margin:0 auto;padding:26px 22px}.view.active{display:block}
+.page-title{font-size:24px;font-weight:850;margin-bottom:6px}.page-sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+.card{background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:22px;margin-bottom:18px;border:1px solid rgba(0,0,0,.03)}
+.card-title{font-size:16px;font-weight:850;margin-bottom:16px;display:flex;align-items:center;gap:9px}.card-title:before{content:'';width:4px;height:20px;border-radius:4px;background:var(--orange)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px}.stat{background:#fff;border-radius:14px;padding:18px;border-left:4px solid var(--orange);box-shadow:0 2px 10px rgba(0,0,0,.05)}.stat-num{font-size:28px;font-weight:900}.stat-label{font-size:11px;color:var(--muted);font-weight:700;margin-top:4px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}table{border-collapse:collapse;width:100%;font-size:13px}th{background:var(--dark);color:#fff;padding:12px;text-align:left;white-space:nowrap}td{padding:12px;border-bottom:1px solid var(--line);color:#4A4F61;vertical-align:top}tr:hover td{background:#FAFAFA}.td-id{font-weight:850;color:var(--orange);white-space:nowrap}
+.badge{display:inline-block;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:850;white-space:nowrap}.b-blue{background:#EAF2FF;color:#1E62B6}.b-green{background:#EAF9EF;color:#198A45}.b-amber{background:#FFF5DB;color:#A66A00}.b-red{background:#FDECEC;color:#C0392B}.b-gray{background:#F0F1F3;color:#5D6472}.b-orange{background:#FFF0EA;color:#D84A16}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.filters input,.filters select{max-width:240px}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.file-box{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;background:#FAFAFA;cursor:pointer;color:var(--muted);font-size:13px}.file-box:hover{border-color:var(--orange)}.file-name{font-size:12px;color:var(--green);font-weight:800;margin-top:8px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;align-items:center;justify-content:center;padding:18px}.modal-overlay.show{display:flex}.modal{background:#fff;border-radius:16px;width:100%;max-width:900px;max-height:92vh;overflow:auto;padding:24px;position:relative}.modal-close{position:absolute;right:16px;top:12px;background:none;border:0;font-size:24px;cursor:pointer;color:var(--muted)}
+.detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 16px}.detail{font-size:13px}.detail b{display:block;font-size:11px;color:var(--text);margin-bottom:3px}.muted{color:var(--muted);font-size:12px}.section{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.contractor-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}.contractor-item{border:1.5px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}.contractor-item.selected{border-color:var(--orange);background:#FFF7F3}.contractor-name{font-weight:850}.contractor-meta{font-size:12px;color:var(--muted);margin-top:4px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--dark);color:#fff;padding:12px 20px;border-radius:999px;font-size:13px;font-weight:800;z-index:200;transition:.25s}.toast.show{transform:translateX(-50%) translateY(0)}.toast.error{background:var(--red)}.toast.success{background:var(--green)}.toast.warning{background:var(--amber)}
+.loading{display:none;position:fixed;inset:0;background:rgba(255,255,255,.8);z-index:180;align-items:center;justify-content:center;flex-direction:column;gap:14px}.loading.show{display:flex}.spinner{width:40px;height:40px;border:4px solid var(--line);border-top-color:var(--orange);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:720px){.form-grid,.detail-grid{grid-template-columns:1fr}.header{align-items:flex-start;flex-direction:column}.nav{width:100%}.filters input,.filters select{max-width:100%}}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="logo">SR<span>P</span></div>
+    <div class="login-title">PM Login</div>
+    <div class="login-sub">Scope & Contractor Quotation Management Platform</div>
+    <div class="orange-line"></div>
+    <div id="loginError" class="error">Invalid email or password.</div>
+    <div class="form-group"><label>Email</label><input id="loginEmail" type="email" placeholder="pm@srpglobalconsultancy.com.au"/></div>
+    <div class="form-group"><label>Password</label><input id="loginPassword" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <button class="btn btn-primary" style="width:100%" onclick="doLogin()">Sign In →</button>
+    <p class="muted" style="margin-top:14px;text-align:center">MVP login for internal PM/coordinator use.</p>
+  </div>
+</div>
+
+<div id="app" class="app">
+  <div class="header">
+    <div class="header-logo">SR<span>P</span></div>
+    <div class="header-text">
+      <div class="header-title">SRP GLOBAL CONSULTANCY</div>
+      <div class="header-sub">SCOPE & CONTRACTOR QUOTATION PLATFORM</div>
+    </div>
+    <div class="nav">
+      <button id="nav-dashboard" class="active" onclick="showView('dashboard')">Dashboard</button>
+      <button id="nav-projects" onclick="showView('projects')">Projects</button>
+      <button id="nav-newproject" onclick="showView('newproject')">New Project</button>
+      <button id="nav-quotes" onclick="showView('quotes')">Quotes</button>
+      <button id="nav-contractors" onclick="showView('contractors')">Contractors</button>
+      <button onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+
+  <div id="view-dashboard" class="view active">
+    <div class="page-title">Dashboard</div>
+    <div class="page-sub">Monitor projects, SOW approvals, quote requests and contractor selection readiness.</div>
+    <div class="stats" id="stats"></div>
+    <div class="card">
+      <div class="card-title">Recent Projects</div>
+      <div class="table-wrap"><table><thead><tr><th>Project ID</th><th>Client</th><th>Site</th><th>Category</th><th>SOW</th><th>Project Status</th><th>Priority</th><th>Action</th></tr></thead><tbody id="recentProjects"></tbody></table></div>
+    </div>
+  </div>
+
+  <div id="view-projects" class="view">
+    <div class="page-title">Projects</div>
+    <div class="page-sub">View and manage all client projects and SOW status.</div>
+    <div class="filters">
+      <input id="projectSearch" placeholder="Search client/site/project..." oninput="renderProjects()"/>
+      <select id="projectStatusFilter" onchange="renderProjects()"><option value="">All Status</option><option>Scope Draft</option><option>Awaiting Client Approval</option><option>Modification Required</option><option>Scope Approved</option><option>Quotes Requested</option><option>Partially Received</option><option>Ready to Select Contractor</option><option>Contractor Selected</option></select>
+      <select id="projectCategoryFilter" onchange="renderProjects()"><option value="">All Categories</option><option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>Building</option><option>Cleaning</option><option>Maintenance</option></select>
+      <button class="btn btn-primary btn-sm" onclick="loadAll()">Refresh</button>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Project ID</th><th>Client</th><th>Site</th><th>Category</th><th>SOW</th><th>Client Decision</th><th>Status</th><th>Winner</th><th>Action</th></tr></thead><tbody id="projectRows"></tbody></table></div>
+  </div>
+
+  <div id="view-newproject" class="view">
+    <div class="page-title">Create New Project</div>
+    <div class="page-sub">Create project after client meeting and optionally upload the final/current SOW document.</div>
+    <div class="card">
+      <div class="card-title">Project and SOW Details</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Client Name *</label><input id="fClientName"/></div>
+        <div class="form-group"><label>Site Name *</label><input id="fSiteName"/></div>
+        <div class="form-group full"><label>Site Address</label><input id="fSiteAddress"/></div>
+        <div class="form-group"><label>Project Manager *</label><input id="fPM" placeholder="PM name"/></div>
+        <div class="form-group"><label>Site Meeting Date</label><input id="fMeetingDate" type="date"/></div>
+        <div class="form-group"><label>Work Category *</label><select id="fCategory"><option value="">Select</option><option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>Building</option><option>Cleaning</option><option>Maintenance</option></select></div>
+        <div class="form-group"><label>Priority *</label><select id="fPriority"><option>Medium</option><option>Low</option><option>High</option><option>Urgent</option></select></div>
+        <div class="form-group"><label>Required Completion Date</label><input id="fRequiredDate" type="date"/></div>
+        <div class="form-group"><label>SOW Status</label><select id="fSOWStatus"><option>Draft</option><option>Sent to Client</option><option>Modification Required</option><option>Approved</option></select></div>
+        <div class="form-group full"><label>Project / Scope Description *</label><textarea id="fDescription"></textarea></div>
+        <div class="form-group full"><label>Special Instructions</label><textarea id="fInstructions"></textarea></div>
+        <div class="form-group full">
+          <label>SOW Document Upload</label>
+          <div class="file-box" onclick="document.getElementById('sowFile').click()">Click to upload SOW PDF/Word document<div id="sowFileName" class="file-name"></div></div>
+          <input id="sowFile" type="file" style="display:none" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="handleFile(this,'sow')"/>
+        </div>
+      </div>
+      <div class="actions" style="justify-content:flex-end"><button class="btn btn-secondary" onclick="resetProjectForm()">Clear</button><button class="btn btn-primary" onclick="createProject()">Create Project →</button></div>
+    </div>
+  </div>
+
+  <div id="view-quotes" class="view">
+    <div class="page-title">Quotes Received</div>
+    <div class="page-sub">View received quotes and compare contractor responses across projects.</div>
+    <div class="filters">
+      <select id="quoteProjectFilter" onchange="renderQuotes()"><option value="">All Projects</option></select>
+      <button class="btn btn-primary btn-sm" onclick="loadAll()">Refresh</button>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Quote ID</th><th>Project</th><th>Contractor</th><th>Category</th><th>Amount</th><th>GST</th><th>Timeline</th><th>Status</th><th>Preferred</th><th>Attachment</th></tr></thead><tbody id="quoteRows"></tbody></table></div>
+  </div>
+
+  <div id="view-contractors" class="view">
+    <div class="page-title">Contractors</div>
+    <div class="page-sub">Contractor database is managed mainly through Google Sheets. This app displays the current records.</div>
+    <div class="filters">
+      <input id="contractorSearch" placeholder="Search contractor..." oninput="renderContractors()"/>
+      <select id="contractorTradeFilter" onchange="renderContractors()"><option value="">All Trades</option><option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>Building</option><option>Cleaning</option><option>Maintenance</option></select>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>ID</th><th>Business</th><th>Contact</th><th>Email</th><th>Phone</th><th>Trade</th><th>Area</th><th>Availability</th><th>Preferred</th></tr></thead><tbody id="contractorRows"></tbody></table></div>
+  </div>
+</div>
+
+<div id="projectModal" class="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('projectModal')">×</button>
+    <div id="projectDetailContent"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="loading" class="loading"><div class="spinner"></div><div id="loadingText" class="muted">Please wait...</div></div>
+
+<script>
+// Paste your deployed Google Apps Script Web App /exec URL here after deployment.
+const SCRIPT_URL = "PASTE_YOUR_DEPLOYED_WEB_APP_URL_HERE";
+
+// MVP login only. For production, move auth to a secure service.
+const USERS = [
+  { email: "da@srpglobalconsultancy.com.au", password: "SRP@2026" }
+];
+
+let currentUser = null;
+let projects = [];
+let contractors = [];
+let quoteRequests = [];
+let quotes = [];
+let selectedSOWFile = null;
+let selectedQuoteFile = null;
+let currentProjectId = null;
+
+window.onload = () => {
+  const saved = localStorage.getItem("srpScopeUser");
+  if (saved) { currentUser = JSON.parse(saved); showApp(); }
+};
+
+function doLogin(){
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  const password = document.getElementById("loginPassword").value;
+  const user = USERS.find(u => u.email.toLowerCase() === email && u.password === password);
+  if(!user){ document.getElementById("loginError").style.display = "block"; return; }
+  currentUser = { email };
+  localStorage.setItem("srpScopeUser", JSON.stringify(currentUser));
+  showApp();
+}
+
+function logout(){
+  localStorage.removeItem("srpScopeUser");
+  currentUser = null;
+  document.getElementById("app").style.display = "none";
+  document.getElementById("loginScreen").style.display = "flex";
+}
+
+function showApp(){
+  document.getElementById("loginScreen").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  loadAll();
+}
+
+function showView(view){
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+  document.getElementById("view-" + view).classList.add("active");
+  const nav = document.getElementById("nav-" + view);
+  if(nav) nav.classList.add("active");
+  if(view === "quotes") renderQuotes();
+}
+
+async function apiGet(action, params={}){
+  const url = new URL(SCRIPT_URL);
+  url.searchParams.set("action", action);
+  Object.keys(params).forEach(k => url.searchParams.set(k, params[k]));
+  const res = await fetch(url.toString());
+  return await res.json();
+}
+
+async function apiPost(payload){
+  const res = await fetch(SCRIPT_URL, { method:"POST", body: JSON.stringify(payload) });
+  return await res.json();
+}
+
+async function loadAll(){
+  if(!SCRIPT_URL || SCRIPT_URL.includes("PASTE_")){
+    showToast("Paste your deployed Apps Script URL into SCRIPT_URL first.", "warning");
+    return;
+  }
+  showLoading("Loading platform data...");
+  try{
+    const [p,c,qr,q] = await Promise.all([
+      apiGet("getProjects"),
+      apiGet("getContractors"),
+      apiGet("getQuoteRequests"),
+      apiGet("getQuotes")
+    ]);
+    projects = p.data || [];
+    contractors = c.data || [];
+    quoteRequests = qr.data || [];
+    quotes = q.data || [];
+    renderDashboard();
+    renderProjects();
+    renderContractors();
+    populateProjectFilters();
+    renderQuotes();
+  }catch(e){ showToast("Failed to load data", "error"); }
+  hideLoading();
+}
+
+function renderDashboard(){
+  const stats = [
+    ["Total Projects", projects.length, "var(--orange)"],
+    ["Pending Approvals", projects.filter(p=>p.ProjectStatus==="Awaiting Client Approval").length, "var(--amber)"],
+    ["Quotes Requested", quoteRequests.filter(q=>q.QuoteRequestStatus==="Requested").length, "var(--blue)"],
+    ["Quotes Received", quotes.length, "var(--green)"],
+    ["Ready to Select", projects.filter(p=>p.ProjectStatus==="Ready to Select Contractor").length, "var(--orange)"],
+    ["Contractor Selected", projects.filter(p=>p.ProjectStatus==="Contractor Selected").length, "var(--green)"],
+    ["Urgent Projects", projects.filter(p=>p.Priority==="Urgent").length, "var(--red)"]
+  ];
+  document.getElementById("stats").innerHTML = stats.map(s=>`<div class="stat" style="border-color:${s[2]}"><div class="stat-num">${s[1]}</div><div class="stat-label">${s[0]}</div></div>`).join("");
+  document.getElementById("recentProjects").innerHTML = projects.slice(-8).reverse().map(p=>projectRow(p, true)).join("") || emptyRow(8, "No projects created yet");
+}
+
+function projectRow(p, recent=false){
+  return `<tr>
+    <td class="td-id">${p.ProjectID}</td>
+    <td>${p.ClientName||"—"}</td>
+    <td>${p.SiteName||"—"}</td>
+    <td>${p.WorkCategory||"—"}</td>
+    <td>${badge(p.SOWStatus)}</td>
+    ${recent ? `<td>${badge(p.ProjectStatus)}</td><td>${priorityBadge(p.Priority)}</td>` : `<td>${badge(p.ClientDecision)}</td><td>${badge(p.ProjectStatus)}</td><td>${p.WinningContractor||"—"}</td>`}
+    <td><button class="btn btn-secondary btn-sm" onclick="openProject('${p.ProjectID}')">View</button></td>
+  </tr>`;
+}
+
+function renderProjects(){
+  const search = (document.getElementById("projectSearch")?.value || "").toLowerCase();
+  const status = document.getElementById("projectStatusFilter")?.value || "";
+  const cat = document.getElementById("projectCategoryFilter")?.value || "";
+  let list = projects.filter(p => {
+    const searchMatch = !search || [p.ProjectID,p.ClientName,p.SiteName,p.SiteAddress].some(x => String(x||"").toLowerCase().includes(search));
+    return searchMatch && (!status || p.ProjectStatus===status) && (!cat || p.WorkCategory===cat);
+  });
+  document.getElementById("projectRows").innerHTML = list.slice().reverse().map(p=>projectRow(p)).join("") || emptyRow(9, "No matching projects");
+}
+
+function renderContractors(){
+  const search = (document.getElementById("contractorSearch")?.value || "").toLowerCase();
+  const trade = document.getElementById("contractorTradeFilter")?.value || "";
+  const list = contractors.filter(c => {
+    const s = !search || [c.ContractorName,c.ContactPerson,c.Email,c.ServiceArea].some(x => String(x||"").toLowerCase().includes(search));
+    return s && (!trade || c.TradeCategory===trade);
+  });
+  document.getElementById("contractorRows").innerHTML = list.map(c=>`<tr>
+    <td class="td-id">${c.ContractorID||"—"}</td><td><b>${c.ContractorName||"—"}</b></td><td>${c.ContactPerson||"—"}</td>
+    <td><a href="mailto:${c.Email}">${c.Email||"—"}</a></td><td>${c.Phone||"—"}</td><td>${c.TradeCategory||"—"}</td>
+    <td>${c.ServiceArea||"—"}</td><td>${badge(c.Availability)}</td><td>${badge(c.PreferredStatus)}</td>
+  </tr>`).join("") || emptyRow(9, "No contractors found");
+}
+
+function populateProjectFilters(){
+  const sel = document.getElementById("quoteProjectFilter");
+  if(!sel) return;
+  sel.innerHTML = `<option value="">All Projects</option>` + projects.map(p=>`<option value="${p.ProjectID}">${p.ProjectID} - ${p.ClientName}</option>`).join("");
+}
+
+function renderQuotes(){
+  const projectId = document.getElementById("quoteProjectFilter")?.value || "";
+  const list = quotes.filter(q => !projectId || q.ProjectID===projectId);
+  document.getElementById("quoteRows").innerHTML = list.slice().reverse().map(q=>quoteRow(q)).join("") || emptyRow(10, "No quotes recorded yet");
+}
+
+function quoteRow(q){
+  const timeline = `${q.EstimatedStartDate||"—"} to ${q.EstimatedCompletionDate||"—"}`;
+  return `<tr>
+    <td class="td-id">${q.QuoteID}</td><td>${q.ProjectID}</td><td>${q.ContractorName}</td><td>${q.TradeCategory}</td>
+    <td><b>${q.QuotedAmount ? "$"+q.QuotedAmount : "—"}</b></td><td>${q.GSTStatus||"—"}</td><td>${timeline}</td>
+    <td>${badge(q.QuoteStatus)}</td><td>${badge(q.PreferredQuote)}</td>
+    <td>${q.QuoteAttachmentLink ? `<a target="_blank" href="${q.QuoteAttachmentLink}">Open</a>` : "—"}</td>
+  </tr>`;
+}
+
+async function createProject(){
+  const data = {
+    clientName: val("fClientName"),
+    siteName: val("fSiteName"),
+    siteAddress: val("fSiteAddress"),
+    projectManager: val("fPM"),
+    siteMeetingDate: val("fMeetingDate"),
+    workCategory: val("fCategory"),
+    priority: val("fPriority"),
+    requiredCompletionDate: val("fRequiredDate"),
+    projectDescription: val("fDescription"),
+    specialInstructions: val("fInstructions"),
+    sowStatus: val("fSOWStatus")
+  };
+  if(!data.clientName || !data.siteName || !data.projectManager || !data.workCategory || !data.projectDescription){
+    showToast("Please fill all required fields", "warning"); return;
+  }
+  showLoading("Creating project...");
+  if(selectedSOWFile){ data.sowDocumentLink = await uploadFile(selectedSOWFile); }
+  try{
+    const res = await apiPost({ action:"createProject", ...data });
+    if(res.status==="success"){
+      showToast("Project created: " + res.projectId, "success");
+      resetProjectForm();
+      await loadAll();
+      showView("projects");
+    }else showToast(res.message || "Create failed", "error");
+  }catch(e){ showToast("Connection error", "error"); }
+  hideLoading();
+}
+
+function resetProjectForm(){
+  ["fClientName","fSiteName","fSiteAddress","fPM","fMeetingDate","fRequiredDate","fDescription","fInstructions"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("fCategory").value="";
+  document.getElementById("fPriority").value="Medium";
+  document.getElementById("fSOWStatus").value="Draft";
+  document.getElementById("sowFile").value="";
+  document.getElementById("sowFileName").textContent="";
+  selectedSOWFile = null;
+}
+
+function handleFile(input, type){
+  const file = input.files[0];
+  if(!file) return;
+  if(file.size > 10*1024*1024){ showToast("Maximum file size is 10MB", "warning"); input.value=""; return; }
+  if(type==="sow"){ selectedSOWFile = file; document.getElementById("sowFileName").textContent = "Selected: " + file.name; }
+  if(type==="quote"){ selectedQuoteFile = file; document.getElementById("quoteFileName").textContent = "Selected: " + file.name; }
+}
+
+async function uploadFile(file){
+  return new Promise(resolve=>{
+    const reader = new FileReader();
+    reader.onload = async e => {
+      try{
+        const res = await apiPost({ action:"uploadFile", fileName:file.name, mimeType:file.type, base64Data:e.target.result.split(",")[1] });
+        resolve(res.fileUrl || "");
+      }catch(err){ resolve(""); }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function openProject(projectId){
+  currentProjectId = projectId;
+  const p = projects.find(x=>x.ProjectID===projectId);
+  if(!p) return;
+  const reqs = quoteRequests.filter(q=>q.ProjectID===projectId);
+  const qs = quotes.filter(q=>q.ProjectID===projectId);
+  const matchingContractors = contractors.filter(c => !p.WorkCategory || c.TradeCategory === p.WorkCategory);
+  document.getElementById("projectDetailContent").innerHTML = `
+    <div class="page-title">${p.ProjectID} - ${p.ClientName||""}</div>
+    <div class="page-sub">${p.SiteName||""} | ${p.WorkCategory||""} | ${badge(p.ProjectStatus)}</div>
+    <div class="detail-grid">
+      ${detail("Client", p.ClientName)}${detail("Site", p.SiteName)}${detail("Address", p.SiteAddress)}${detail("PM", p.ProjectManager)}
+      ${detail("Meeting Date", p.SiteMeetingDate)}${detail("Priority", priorityBadge(p.Priority))}${detail("Required By", p.RequiredCompletionDate)}${detail("Winning Contractor", p.WinningContractor||"—")}
+    </div>
+    <div class="section"><div class="card-title">Scope of Work and Client Approval</div>
+      <div class="detail-grid">
+        ${detail("SOW Status", badge(p.SOWStatus))}${detail("Client Decision", badge(p.ClientDecision))}
+        ${detail("Approval Date", p.ApprovalDate||"—")}${detail("SOW Document", p.SOWDocumentLink ? `<a target="_blank" href="${p.SOWDocumentLink}">Open Document</a>` : "—")}
+      </div>
+      <p style="margin-top:12px;font-size:13px"><b>Description:</b><br>${p.ProjectDescription||"—"}</p>
+      <p style="margin-top:10px;font-size:13px"><b>Instructions:</b><br>${p.SpecialInstructions||"—"}</p>
+      <div class="form-grid" style="margin-top:16px">
+        <div class="form-group"><label>Update SOW Status</label><select id="mSOWStatus"><option>Draft</option><option>Sent to Client</option><option>Modification Required</option><option>Approved</option></select></div>
+        <div class="form-group"><label>Client Decision</label><select id="mDecision"><option>Pending</option><option>Approved</option><option>Modification Required</option><option>Rejected</option></select></div>
+        <div class="form-group full"><label>Client Feedback</label><textarea id="mFeedback">${p.ClientFeedback||""}</textarea></div>
+      </div>
+      <div class="actions"><button class="btn btn-primary btn-sm" onclick="updateDecision()">Update SOW / Client Decision</button></div>
+    </div>
+    <div class="section"><div class="card-title">Send Quote Requests</div>
+      <p class="muted" style="margin-bottom:10px">Contractors are filtered by project category: ${p.WorkCategory}. Quote request button is only valid once SOW is approved.</p>
+      <div class="form-group"><label>Quote Due Date</label><input id="quoteDueDate" type="date"/></div>
+      <div class="contractor-list">${matchingContractors.map(c=>`
+        <div class="contractor-item" onclick="toggleContractor(this)" data-id="${c.ContractorID}" data-name="${escapeAttr(c.ContractorName)}" data-email="${escapeAttr(c.Email)}" data-trade="${escapeAttr(c.TradeCategory)}">
+          <div class="contractor-name">${c.ContractorName}</div>
+          <div class="contractor-meta">${c.ContactPerson||""} | ${c.Email||""} | ${c.Availability||""}</div>
+        </div>`).join("") || "<p class='muted'>No matching contractors in this trade category.</p>"}</div>
+      <div class="actions" style="margin-top:12px"><button class="btn btn-blue btn-sm" onclick="sendRequests()" ${p.SOWStatus!=="Approved" ? "disabled" : ""}>Send Quote Request Emails</button></div>
+    </div>
+    <div class="section"><div class="card-title">Quote Requests Sent</div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Contractor</th><th>Status</th><th>Sent</th><th>Due</th></tr></thead><tbody>${reqs.map(r=>`<tr><td class="td-id">${r.QuoteRequestID}</td><td>${r.ContractorName}</td><td>${badge(r.QuoteRequestStatus)}</td><td>${r.SentDate}</td><td>${r.QuoteDueDate||"—"}</td></tr>`).join("") || emptyRow(5,"No quote requests sent")}</tbody></table></div>
+    </div>
+    <div class="section"><div class="card-title">Record Quote Received</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Quote Request</label><select id="rQuoteRequest">${reqs.map(r=>`<option value="${r.QuoteRequestID}" data-cid="${r.ContractorID}" data-cname="${escapeAttr(r.ContractorName)}" data-trade="${escapeAttr(r.TradeCategory)}">${r.ContractorName} - ${r.QuoteRequestID}</option>`).join("")}</select></div>
+        <div class="form-group"><label>Quoted Amount</label><input id="rAmount" type="number" placeholder="1200"/></div>
+        <div class="form-group"><label>GST Status</label><select id="rGST"><option>GST Included</option><option>GST Excluded</option><option>Not Applicable</option></select></div>
+        <div class="form-group"><label>Quote Validity Date</label><input id="rValidity" type="date"/></div>
+        <div class="form-group"><label>Estimated Start Date</label><input id="rStart" type="date"/></div>
+        <div class="form-group"><label>Estimated Completion Date</label><input id="rEnd" type="date"/></div>
+        <div class="form-group full"><label>Contractor Notes</label><textarea id="rNotes"></textarea></div>
+        <div class="form-group full"><label>PM Comments</label><textarea id="rPMComments"></textarea></div>
+        <div class="form-group full">
+          <label>Quote Attachment</label>
+          <div class="file-box" onclick="document.getElementById('quoteFile').click()">Click to upload quote PDF/document<div id="quoteFileName" class="file-name"></div></div>
+          <input id="quoteFile" type="file" style="display:none" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="handleFile(this,'quote')"/>
+        </div>
+      </div>
+      <div class="actions"><button class="btn btn-green btn-sm" onclick="recordQuote()">Record Quote</button></div>
+    </div>
+    <div class="section"><div class="card-title">Quote Comparison</div>
+      <div class="table-wrap"><table><thead><tr><th>Quote</th><th>Contractor</th><th>Amount</th><th>GST</th><th>Timeline</th><th>Preferred</th><th>Action</th></tr></thead><tbody>${qs.map(q=>`<tr><td class="td-id">${q.QuoteID}</td><td>${q.ContractorName}</td><td><b>$${q.QuotedAmount||"—"}</b></td><td>${q.GSTStatus||"—"}</td><td>${q.EstimatedStartDate||"—"} to ${q.EstimatedCompletionDate||"—"}</td><td>${badge(q.PreferredQuote)}</td><td><button class="btn btn-primary btn-sm" onclick="selectWinner('${q.QuoteID}')">Select Winner</button></td></tr>`).join("") || emptyRow(7,"No quotes received yet")}</tbody></table></div>
+    </div>`;
+  document.getElementById("mSOWStatus").value = p.SOWStatus || "Draft";
+  document.getElementById("mDecision").value = p.ClientDecision || "Pending";
+  openModal("projectModal");
+}
+
+async function updateDecision(){
+  showLoading("Updating decision...");
+  const payload = { action:"updateClientDecision", projectId:currentProjectId, sowStatus:val("mSOWStatus"), clientDecision:val("mDecision"), clientFeedback:val("mFeedback"), approvalDate:new Date().toISOString().split("T")[0] };
+  const res = await apiPost(payload);
+  hideLoading();
+  if(res.status==="success"){ showToast("Updated", "success"); await loadAll(); closeModal("projectModal"); openProject(currentProjectId); }
+  else showToast(res.message||"Update failed","error");
+}
+
+function toggleContractor(el){ el.classList.toggle("selected"); }
+
+async function sendRequests(){
+  const els = Array.from(document.querySelectorAll(".contractor-item.selected"));
+  if(!els.length){ showToast("Select at least one contractor", "warning"); return; }
+  const selected = els.map(el=>({ contractorId:el.dataset.id, contractorName:el.dataset.name, contractorEmail:el.dataset.email, tradeCategory:el.dataset.trade }));
+  showLoading("Sending quote request emails...");
+  const res = await apiPost({ action:"sendQuoteRequests", projectId:currentProjectId, quoteDueDate:val("quoteDueDate"), contractors:selected });
+  hideLoading();
+  if(res.status==="success"){ showToast("Quote requests sent", "success"); await loadAll(); closeModal("projectModal"); openProject(currentProjectId); }
+  else showToast(res.message||"Send failed","error");
+}
+
+async function recordQuote(){
+  const sel = document.getElementById("rQuoteRequest");
+  if(!sel || !sel.value){ showToast("No quote request selected", "warning"); return; }
+  if(!val("rAmount")){ showToast("Enter quoted amount", "warning"); return; }
+  const opt = sel.options[sel.selectedIndex];
+  let link = "";
+  showLoading("Recording quote...");
+  if(selectedQuoteFile){ link = await uploadFile(selectedQuoteFile); }
+  const res = await apiPost({
+    action:"recordQuote",
+    projectId:currentProjectId,
+    quoteRequestId:sel.value,
+    contractorId:opt.dataset.cid,
+    contractorName:opt.dataset.cname,
+    tradeCategory:opt.dataset.trade,
+    quotedAmount:val("rAmount"),
+    gstStatus:val("rGST"),
+    quoteValidityDate:val("rValidity"),
+    estimatedStartDate:val("rStart"),
+    estimatedCompletionDate:val("rEnd"),
+    quoteAttachmentLink:link,
+    contractorNotes:val("rNotes"),
+    pmComments:val("rPMComments")
+  });
+  hideLoading();
+  if(res.status==="success"){ showToast("Quote recorded", "success"); selectedQuoteFile=null; await loadAll(); closeModal("projectModal"); openProject(currentProjectId); }
+  else showToast(res.message||"Record failed","error");
+}
+
+async function selectWinner(quoteId){
+  showLoading("Selecting winning contractor...");
+  const res = await apiPost({ action:"selectWinningContractor", projectId:currentProjectId, quoteId });
+  hideLoading();
+  if(res.status==="success"){ showToast("Winning contractor selected", "success"); await loadAll(); closeModal("projectModal"); openProject(currentProjectId); }
+  else showToast(res.message||"Selection failed","error");
+}
+
+function badge(v){
+  v = v || "—";
+  let cls = "b-gray";
+  if(["Approved","Scope Approved","Quote Received","Received","Ready to Select Contractor","Selected","Yes","Available","Preferred"].includes(v)) cls="b-green";
+  if(["Sent to Client","Awaiting Client Approval","Requested","Quotes Requested","Standard"].includes(v)) cls="b-blue";
+  if(["Draft","Pending","Partially Received","Modification Required"].includes(v)) cls="b-amber";
+  if(["Rejected","Declined","Unavailable","Urgent"].includes(v)) cls="b-red";
+  return `<span class="badge ${cls}">${v}</span>`;
+}
+function priorityBadge(v){ return badge(v); }
+function detail(label,value){ return `<div class="detail"><b>${label}</b>${value||"—"}</div>`; }
+function emptyRow(cols,msg){ return `<tr><td colspan="${cols}" style="text-align:center;color:#aaa;padding:24px">${msg}</td></tr>`; }
+function val(id){ return document.getElementById(id)?.value?.trim() || ""; }
+function escapeAttr(s){ return String(s||"").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+function openModal(id){ document.getElementById(id).classList.add("show"); }
+function closeModal(id){ document.getElementById(id).classList.remove("show"); }
+function showToast(msg,type="success"){ const t=document.getElementById("toast"); t.textContent=msg; t.className="toast show "+type; setTimeout(()=>t.className="toast",3500); }
+function showLoading(msg){ document.getElementById("loadingText").textContent=msg; document.getElementById("loading").classList.add("show"); }
+function hideLoading(){ document.getElementById("loading").classList.remove("show"); }
+</script>
+</body>
+</html>
